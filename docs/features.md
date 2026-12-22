@@ -29,6 +29,22 @@ The rules are listed in the [README](../README.md#tenant-rules). Details that ap
 - Names are 2 to 30 letters with spaces, hyphens, apostrophes and periods.
 - A call sends at most three texts.
 
+### Sample triage rules
+
+The default rules in `.env.example` fit an apartment building. Copy one of these lines into `.env` instead when it is closer to the property. Each entry is `Category label:urgency:action`, and every emergency transfers.
+
+A commercial building, where elevators, fire panels and power to a floor are the calls that cannot wait:
+
+```
+MAINTENANCE_RULES=Gas smell or carbon monoxide alarm:emergency:transfer; Fire alarm or fire panel fault:emergency:transfer; Person stuck in an elevator:emergency:transfer; Active flooding:emergency:transfer; Power out on a floor:urgent:alert; Elevator out of service:urgent:alert; No heat or cooling:urgent:alert; Door access or lock fault:urgent:alert; Restroom fixture:routine:next_day; Lighting out:routine:next_day; Pests:routine:next_day
+```
+
+A single family rental, where one tenant reports water, roof and heating problems for the whole house:
+
+```
+MAINTENANCE_RULES=Gas smell or carbon monoxide alarm:emergency:transfer; Fire, smoke or sparking:emergency:transfer; Active flooding or burst pipe:emergency:transfer; Sump pump failure:urgent:alert; Roof leak:urgent:alert; No heat:urgent:alert; No hot water:urgent:alert; Lockout:urgent:alert; Appliance or fixture:routine:next_day; Gutter or yard drainage:routine:next_day; Pests:routine:next_day
+```
+
 ## Language model
 
 - `receptionist/llm.py` defines one small protocol: messages in, text and tool calls out.

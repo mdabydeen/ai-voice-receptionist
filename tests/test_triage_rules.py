@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -220,3 +221,23 @@ def test_a_split_day_is_closed_at_lunch() -> None:
     assert split.is_open(datetime(2026, 12, 2, 16, 59, tzinfo=UTC)) is True  # 11:59
     assert split.is_open(datetime(2026, 12, 2, 17, 30, tzinfo=UTC)) is False  # 12:30
     assert split.is_open(datetime(2026, 12, 2, 18, 30, tzinfo=UTC)) is True  # 13:30
+
+
+def documented_sample_rules() -> list[str]:
+    text = (Path(__file__).resolve().parent.parent / "docs" / "features.md").read_text(encoding="utf-8")
+    section = text.split("### Sample triage rules", 1)[1].split("\n## ", 1)[0]
+    return [
+        line.removeprefix("MAINTENANCE_RULES=")
+        for line in section.splitlines()
+        if line.startswith("MAINTENANCE_RULES=")
+    ]
+
+
+def test_the_docs_list_two_sample_rule_sets() -> None:
+    assert len(documented_sample_rules()) == 2
+
+
+@pytest.mark.parametrize("text", documented_sample_rules())
+def test_each_documented_sample_parses_and_transfers_an_emergency(text: str) -> None:
+    rules = parse_triage_rules(text)
+    assert any(rule.urgency == "emergency" and rule.action == "transfer" for rule in rules)
